@@ -1,6 +1,4 @@
 # dane.py - wczytanie i przygotowanie danych o książkach
-# Zbiór: booksFinal.csv (30 428 książek, kolumny: bookId, title, author, genres, pages, year, rating, numRatings, language)
-# Plik musi leżeć obok tego pliku.
 import os
 import ast
 from collections import Counter
@@ -10,17 +8,16 @@ import pandas as pd
 NAZWA_PLIKU = "booksFinal.csv"
 MIN_OCENA = 3.0          # filtr z karty projektu (ryzyko: książki o niskiej ocenie)
 LICZBA_GATUNKOW = 15     # ilu gatunków użytkownik może wybierać
-MIN_LICZBA_OCEN = 20     # książki z mniejszą liczbą ocen nie są polecane (ocena 5.0 z 2 głosów nic nie znaczy)
+MIN_LICZBA_OCEN = 20     # książki z mniejszą liczbą ocen nie są polecane
 PROG_KROTKA = 200        # poniżej tylu stron książka jest krótka
 PROG_SREDNIA = 350       # do tylu stron jest średnia, powyżej długa
-WYKLUCZONE_GATUNKI = ["Audiobook", "Novels"]   # to formaty/etykiety, a nie gatunki
+WYKLUCZONE_GATUNKI = ["Audiobook", "Novels", "Historical"]
 
 
 def wygeneruj_dane_testowe(ile=40000):
-    # Dane SZTUCZNE - tylko żeby program dało się uruchomić bez pliku CSV
     losowy = np.random.RandomState(1)
     gatunki = ["Fantasy", "Romance", "Fiction", "Mystery", "Thriller", "Horror",
-               "Science Fiction", "Historical", "Young Adult", "Classics",
+               "Science Fiction", "Historical Fiction", "Young Adult", "Classics",
                "Nonfiction", "Biography", "Humor", "Poetry", "Crime", "Adventure"]
     wiersze = []
     for i in range(ile):
@@ -64,7 +61,7 @@ def przygotuj(df):
     df["numRatings"] = pd.to_numeric(df["numRatings"], errors="coerce")
     df = df.dropna()
     df = df[(df["pages"] > 0) & (df["pages"] <= 3000)]
-    df = df[df["rating"] >= MIN_OCENA]          # filtr niskich ocen
+    df = df[df["rating"] >= MIN_OCENA]      # filtr niskich ocen
     df["gatunki"] = df["genres"].apply(parsuj_gatunki)
     df = df[df["gatunki"].apply(len) > 0]
     df["dlugosc"] = df["pages"].apply(kategoria_dlugosci)

@@ -26,8 +26,10 @@ def pokaz_rekomendacje(wynik):
     print("\nPolecam te 5 książek:")
     i = 1
     for _, ksiazka in wynik.iterrows():
-        print("  " + str(i) + ". " + str(ksiazka["title"]) + " - " + str(ksiazka["author"])
-              + " (ocena " + str(round(ksiazka["rating"], 2)) + ", " + str(int(ksiazka["pages"])) + " str.)")
+        dopasowanie_proc = round(ksiazka["dopasowanie"] * 100, 1)
+        gatunki_tekst = ", ".join(ksiazka["gatunki"][:3])
+        print(f"  {i}. {ksiazka['title']} - {ksiazka['author']}")
+        print(f"     [Gatunki: {gatunki_tekst} | Ocena: {round(ksiazka['rating'], 2)} | {int(ksiazka['pages'])} str. | Dopasowanie modelu: {dopasowanie_proc}%]")
         i = i + 1
 
 
